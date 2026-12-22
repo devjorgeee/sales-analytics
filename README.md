@@ -2,7 +2,7 @@
 
 Banco de dados em MySQL que simula um e-commerce, com 15 consultas que respondem a perguntas de negócio.
 
-![Diagrama do banco de dados](docs/diagrama_er.png)
+![Diagrama do banco de dados](diagrama_er.png)
 
 **Tecnologias:** MySQL 8, SQL e MySQL Workbench.
 
@@ -27,11 +27,11 @@ Considerando os pedidos não cancelados, o faturamento é de **R$ 1.318.518,34**
 
 **Faturamento por categoria**
 
-![Faturamento por categoria](docs/faturamento_categoria.png)
+![Faturamento por categoria](faturamento_categoria.png)
 
 **Produtos mais vendidos**
 
-![Produtos mais vendidos](docs/top_produtos.png)
+![Produtos mais vendidos](top_produtos.png)
 
 ## Exemplo de consulta
 
