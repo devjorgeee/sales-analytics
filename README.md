@@ -1,79 +1,79 @@
-# EcoBalance
+# Sales Analytics
 
-API REST que transforma consumo de energia em pontos, desafios e ranking, para tornar a economia mais visível no dia a dia.
+Banco de dados em MySQL que simula um e-commerce, com 15 consultas que respondem a perguntas de negócio.
 
-![Respostas reais da API: desafio concluído, repetição bloqueada e ranking atualizado](docs/api.png)
+![Diagrama do banco de dados](docs/diagrama_er.png)
 
-**Tecnologias:** Node.js, Express, MySQL e React.
+**Tecnologias:** MySQL 8, SQL e MySQL Workbench.
 
 ## Destaques
 
-- **Transação no banco:** concluir um desafio registra a conclusão, soma os pontos e grava o histórico. Se uma etapa falha, nada é salvo.
-- **Regra protegida:** um usuário não pontua duas vezes no mesmo desafio. A API responde `409`, e uma chave única no banco reforça a regra.
-- **Consultas parametrizadas:** os valores nunca são concatenados no SQL.
-- **Histórico de pontos:** cada pontuação fica registrada com o motivo.
+- **Volume:** 100 clientes, 50 produtos, 15 funcionários, 500 pedidos e 1.165 itens, todos fictícios
+- **Integridade:** chaves estrangeiras e regras `CHECK` nas tabelas
+- **Consistência:** um script confere se o total de cada pedido bate com itens, desconto e frete
+- **Análises:** produtos mais vendidos, ticket médio, faturamento, cancelamentos e retenção de clientes
 
-## Modelo de dados
+## Resultados
 
-```mermaid
-erDiagram
-    users ||--o{ consumption : registra
-    users ||--o{ points_history : recebe
-    users ||--o{ user_challenges : conclui
-    challenges ||--o{ user_challenges : faz_parte
+Considerando os pedidos não cancelados, o faturamento é de **R$ 1.318.518,34**, com ticket médio de **R$ 2.729,85**.
+
+**Vendedores com maior faturamento**
+
+| Vendedor | Pedidos | Faturamento |
+| --- | ---: | ---: |
+| Juliana Costa | 41 | R$ 119.795,88 |
+| Fernando Oliveira | 31 | R$ 117.612,72 |
+| Patrícia Fernandes | 41 | R$ 114.209,09 |
+
+**Faturamento por categoria**
+
+![Faturamento por categoria](docs/faturamento_categoria.png)
+
+**Produtos mais vendidos**
+
+![Produtos mais vendidos](docs/top_produtos.png)
+
+## Exemplo de consulta
+
+```sql
+SELECT
+    p.categoria,
+    SUM(ip.quantidade) AS unidades_vendidas,
+    ROUND(SUM(ip.quantidade * ip.preco_unitario), 2) AS faturamento
+FROM itens_pedido ip
+JOIN produtos p ON p.id_produto = ip.id_produto
+JOIN pedidos pe ON pe.id_pedido = ip.id_pedido
+WHERE pe.status <> 'Cancelado'
+GROUP BY p.categoria
+ORDER BY faturamento DESC;
 ```
 
-## Endpoints
-
-| Método | Rota | O que faz |
-| --- | --- | --- |
-| `GET` | `/api/consumption` | Lista o consumo por usuário e data |
-| `GET` | `/api/leaderboard` | Mostra o ranking por pontos |
-| `POST` | `/api/points` | Adiciona pontos e registra o motivo |
-| `POST` | `/api/challenges/:challengeId/complete` | Conclui um desafio e soma a recompensa |
+Veja todas em [`08_consultas_analiticas.sql`](08_consultas_analiticas.sql).
 
 ## Como executar
 
-Você precisa do Node.js e do MySQL 8.
+> O primeiro script apaga e recria o banco `sales_analytics`.
 
 ```bash
-git clone https://github.com/devjorgeee/ecobalance.git
-cd ecobalance/backend
-npm install
-mysql -u seu_usuario -p < schema.sql
+git clone https://github.com/devjorgeee/sales-analytics.git
+cd sales-analytics
+mysql -u seu_usuario -p < 00_reset_completo.sql
+mysql -u seu_usuario -p < 03_insert_clientes.sql
+mysql -u seu_usuario -p < 04_insert_produtos.sql
+mysql -u seu_usuario -p < 05_insert_funcionarios.sql
+mysql -u seu_usuario -p < 06_insert_pedidos.sql
+mysql -u seu_usuario -p < 07_insert_itens_pedido.sql
 ```
 
-Crie o arquivo `backend/.env`:
-
-```env
-DB_HOST=localhost
-DB_USER=seu_usuario
-DB_PASSWORD=sua_senha
-DB_NAME=ecobalance
-```
-
-Inicie a API em `http://localhost:3000`:
+Para conferir os totais, rode o script abaixo. Ele não deve retornar nenhuma linha.
 
 ```bash
-node src/server.js
+mysql -u seu_usuario -p < 09_verificacao_consistencia.sql
 ```
 
-Para abrir a interface web, em outro terminal:
+## Próximos passos
 
-```bash
-cd ecobalance/frontend
-npm install
-npm run dev
-```
-
-## Status
-
-- [x] API de consumo, pontos, desafios e ranking
-- [x] Interface web com o ranking
-- [ ] Cadastro de consumo pela API
-- [ ] Testes automatizados
-- [ ] Autenticação de usuários
-- [ ] Telas do aplicativo mobile (só a base em Expo está criada)
+- [ ] Dashboard no Power BI
 
 ## Autor
 
